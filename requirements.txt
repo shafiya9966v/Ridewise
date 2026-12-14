@@ -1,0 +1,6 @@
+# Core - no UI framework pinned here; add streamlit/gradio when you build the UI layer.
+# Swap this line for whatever SDK the NeoStats-hosted LLM endpoint requires
+# (e.g. openai, anthropic) -- do NOT use the personal key found in
+# sample_open_ai_wrapper.py; that file/key should not be part of this repo.
+python-dotenv
+pytest
