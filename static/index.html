@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RideWise Assist</title>
+  <style>
+    :root {
+      --bg: #f5f7f6;
+      --surface: #ffffff;
+      --border: #dfe5e2;
+      --text: #16221d;
+      --muted: #5a6b63;
+      --brand: #0e7c5b;
+      --brand-hover: #0a6348;
+      --brand-soft: #e8f5ef;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select, input[type="text"], button {
+      font: inherit;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    input[type="text"] { width: 130px; }
+    button.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover:not(:disabled) { background: var(--brand-hover); }
+    button.secondary {
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .session-bar {
+      background: var(--brand-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 20px;
+      font-size: 12.5px;
+      color: #114b39;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .empty-state {
+      margin: auto 0;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--text);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--brand); color: var(--brand); }
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+    }
+    .msg.user { align-self: flex-end; }
+    .msg.assistant { align-self: flex-start; }
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 12px;
+      line-height: 1.5;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user .bubble {
+      background: var(--brand);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.assistant .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.error .bubble {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: #fecaca;
+    }
+    .meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+    .bubble code {
+      background: #eef2f0;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12.5px;
+    }
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    form.composer {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+    form.composer input {
+      flex: 1;
+      width: auto;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">RW</div>
+      <div>
+        <h1>RideWise Assist</h1>
+        <span>Rentals, Policy &amp; Support Desk</span>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="roleSelect" aria-label="User role">
+        <option value="customer">Customer</option>
+        <option value="agent">Support Agent</option>
+      </select>
+      <input id="customerIdInput" type="text" value="CUST0001" placeholder="e.g. CUST0001" aria-label="Customer ID" />
+      <button id="newConvBtn" class="primary" type="button">New Conversation</button>
+    </div>
+  </header>
+
+  <div class="session-bar">
+    <span id="sessionBadge">Starting session...</span>
+    <span id="statusHint">Ready</span>
+  </div>
+
+  <main id="chatLog"></main>
+
+  <footer>
+    <form class="composer" id="chatForm">
+      <input id="msgInput" type="text" placeholder="Ask about bookings, refunds, late fees, EV charging, or policies..." autocomplete="off" />
+      <button id="sendBtn" class="primary" type="submit">Send</button>
+    </form>
+  </footer>
+
+  <script>
+    const roleSelect = document.getElementById("roleSelect");
+    const customerIdInput = document.getElementById("customerIdInput");
+    const newConvBtn = document.getElementById("newConvBtn");
+    const sessionBadge = document.getElementById("sessionBadge");
+    const statusHint = document.getElementById("statusHint");
+    const chatLog = document.getElementById("chatLog");
+    const chatForm = document.getElementById("chatForm");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    let sessionId = null;
+    let busy = false;
+
+    const PROMPTS = {
+      customer: [
+        "Show my recent bookings and their status",
+        "What is the late return grace period for my tier?",
+        "How do I charge an EV and what happens if battery is below 10%?",
+        "Why doesn't my security deposit refund show in payments?"
+      ],
+      agent: [
+        "Give me a fleet status summary by hub",
+        "Show open damage reports across RideWise",
+        "Check cancellation refund eligibility for booking B-0006",
+        "Which customers have PENDING KYC status?"
+      ]
+    };
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function formatText(text) {
+      let html = escapeHtml(text);
+      html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+      return html;
+    }
+
+    function renderEmptyState() {
+      const role = roleSelect.value;
+      const chips = PROMPTS[role].map(p => `<button class="chip" type="button">${escapeHtml(p)}</button>`).join("");
+      chatLog.innerHTML = `
+        <div class="empty-state">
+          <h2>Ask RideWise Assist</h2>
+          <div>Grounded answers from RideWise's operational database and policy pack.</div>
+          <div class="chips">${chips}</div>
+        </div>
+      `;
+      chatLog.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          msgInput.value = btn.textContent;
+          chatForm.requestSubmit();
+        });
+      });
+    }
+
+    function appendMessage(role, text, metaText = "", isError = false) {
+      const empty = chatLog.querySelector(".empty-state");
+      if (empty) empty.remove();
+
+      const wrap = document.createElement("div");
+      wrap.className = `msg ${role}${isError ? " error" : ""}`;
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.innerHTML = role === "assistant" && !isError ? formatText(text) : escapeHtml(text);
+      wrap.appendChild(bubble);
+
+      if (metaText) {
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = metaText;
+        wrap.appendChild(meta);
+      }
+      chatLog.appendChild(wrap);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      return wrap;
+    }
+
+    async function startNewSession() {
+      const role = roleSelect.value;
+      const customerId = customerIdInput.value.trim();
+      customerIdInput.style.display = role === "customer" ? "inline-block" : "none";
+
+      statusHint.textContent = "Starting session...";
+      try {
+        const res = await fetch("/api/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ role, customer_id: role === "customer" ? customerId : null })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          sessionId = null;
+          sessionBadge.textContent = "Session error: " + (data.detail || "Could not start session");
+          statusHint.textContent = "Check Customer ID";
+          chatLog.innerHTML = "";
+          appendMessage("assistant", data.detail || "Invalid session parameters.", "", true);
+          return;
+        }
+        sessionId = data.session_id;
+        if (data.role === "customer" && data.customer) {
+          sessionBadge.textContent = `Customer: ${data.customer.full_name} (${data.customer.customer_id}) · Tier: ${data.customer.tier} · KYC: ${data.customer.kyc_status}`;
+        } else {
+          sessionBadge.textContent = "Support Agent session (operational access)";
+        }
+        statusHint.textContent = "Ready";
+        renderEmptyState();
+        msgInput.focus();
+      } catch (err) {
+        sessionBadge.textContent = "Connection error";
+        statusHint.textContent = "Offline";
+      }
+    }
+
+    roleSelect.addEventListener("change", startNewSession);
+    newConvBtn.addEventListener("click", startNewSession);
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const text = msgInput.value.trim();
+      if (!text) return;
+      if (!sessionId) {
+        await startNewSession();
+        if (!sessionId) return;
+      }
+
+      msgInput.value = "";
+      appendMessage("user", text);
+
+      busy = true;
+      sendBtn.disabled = true;
+      const tStart = performance.now();
+      const thinkingEl = appendMessage("assistant", "Thinking...", "0.0s");
+      const timer = setInterval(() => {
+        const sec = ((performance.now() - tStart) / 1000).toFixed(1);
+        thinkingEl.querySelector(".meta").textContent = `${sec}s`;
+        statusHint.textContent = `Waiting (${sec}s)...`;
+      }, 100);
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, message: text })
+        });
+        const data = await res.json();
+        clearInterval(timer);
+        thinkingEl.remove();
+
+        if (!res.ok) {
+          appendMessage("assistant", data.detail || "Request failed.", "", true);
+          statusHint.textContent = "Error";
+        } else {
+          const secs = (data.latency_ms / 1000).toFixed(2);
+          const src = data.sources && data.sources.length ? ` · Sources: ${data.sources.join(", ")}` : "";
+          appendMessage("assistant", data.reply, `${secs}s${src}`);
+          statusHint.textContent = `Last reply: ${secs}s`;
+        }
+      } catch (err) {
+        clearInterval(timer);
+        thinkingEl.remove();
+        appendMessage("assistant", "Network error talking to backend.", "", true);
+        statusHint.textContent = "Error";
+      } finally {
+        busy = false;
+        sendBtn.disabled = false;
+        msgInput.focus();
+      }
+    });
+
+    startNewSession();
+  </script>
+</body>
+</html>

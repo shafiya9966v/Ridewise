@@ -1,0 +1,11 @@
+# Core runtime & clean FastAPI chat UI
+openai>=1.0.0
+pdfplumber
+python-dotenv
+fastapi
+uvicorn
+pytest
+
+# NOTE: tesseract (system binary, NOT a pip package) is only used by a dev-time
+# utility in policy/pdf_ingest.py (ocr_page) that the running app never
+# calls -- you do not need it installed to run the assistant.
