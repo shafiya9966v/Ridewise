@@ -129,13 +129,22 @@ def _call_llm(client, model: str, messages: list[dict], tools: list[dict]):
     body if NeoStats' endpoint isn't OpenAI-shaped; nothing else needs to
     change."""
     try:
-        return client.chat.completions.create(
-            model=model,
-            messages=messages,
-            tools=tools,
-            tool_choice="auto",
-            max_tokens=1000,
-        )
+        # gpt-6-luna rejects max_tokens; the output cap is max_completion_tokens.
+        # It also defaults to a reasoning effort, and chat completions reject
+        # function tools unless reasoning_effort is explicitly "none".
+        # extra_body keeps "none" on the wire even if this SDK's type
+        # list only documents low/medium/high.
+        kwargs = {
+            "model": model,
+            "messages": messages,
+            "max_completion_tokens": 1000,
+            "reasoning_effort": "none",
+            "extra_body": {"reasoning_effort": "none"},
+        }
+        if tools:
+            kwargs["tools"] = tools
+            kwargs["tool_choice"] = "auto"
+        return client.chat.completions.create(**kwargs)
     except Exception as e:
         raise LLMError(f"LLM call failed: {e}") from e
 

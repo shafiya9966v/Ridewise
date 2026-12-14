@@ -66,6 +66,7 @@ def create_session(req: StartSessionRequest):
                 "full_name": row["full_name"],
                 "tier": row["customer_tier"],
                 "kyc_status": row["kyc_status"],
+                "city": row["city"],
             }
         except ValueError as e:
             raise HTTPException(status_code=404, detail=str(e))

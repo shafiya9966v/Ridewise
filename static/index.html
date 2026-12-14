@@ -3,263 +3,581 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RideWise Assist</title>
+  <title>RideWise Assist · Support &amp; Operations Portal</title>
   <style>
     :root {
-      --bg: #f5f7f6;
+      --bg: #f1f5f3;
       --surface: #ffffff;
-      --border: #dfe5e2;
-      --text: #16221d;
-      --muted: #5a6b63;
-      --brand: #0e7c5b;
-      --brand-hover: #0a6348;
-      --brand-soft: #e8f5ef;
+      --sidebar-bg: #0f1f1a;
+      --sidebar-surface: #172e26;
+      --sidebar-border: #25453a;
+      --sidebar-text: #eef5f2;
+      --sidebar-muted: #9cb5aa;
+      --border: #dde4e0;
+      --text: #13201b;
+      --muted: #5a6d65;
+      --brand: #10b981;
+      --brand-dark: #059669;
+      --brand-soft: #ecfdf5;
+      --brand-ink: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-ink: #92400e;
       --danger-bg: #fef2f2;
-      --danger-text: #991b1b;
+      --danger-ink: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.06);
     }
     * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 300px;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
       display: flex;
       flex-direction: column;
+      border-right: 1px solid var(--sidebar-border);
+      flex-shrink: 0;
     }
-    header {
+    .aside-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--sidebar-border);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: var(--sidebar-muted); margin-top: 2px; }
+
+    .aside-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .section-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sidebar-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--sidebar-surface);
+      border: 1px solid var(--sidebar-border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .role-tab {
+      border: none;
+      background: transparent;
+      color: var(--sidebar-muted);
+      padding: 8px 6px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .role-tab.active {
+      background: var(--brand-dark);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 7px; }
+    .input-row { display: flex; gap: 6px; }
+    .aside-input, .aside-select {
+      width: 100%;
+      background: var(--sidebar-surface);
+      border: 1px solid var(--sidebar-border);
+      color: var(--sidebar-text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .aside-input:focus, .aside-select:focus { border-color: var(--brand); }
+    .btn-apply {
+      background: var(--brand-dark);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-apply:hover { background: var(--brand); }
+
+    .profile-card {
+      background: var(--sidebar-surface);
+      border: 1px solid var(--sidebar-border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .profile-name { font-weight: 700; font-size: 13.5px; color: #fff; }
+    .profile-id { color: var(--sidebar-muted); font-size: 11.5px; margin-bottom: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .badge.green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge.amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge.red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge.slate { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+
+    .btn-new-chat {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--sidebar-border);
+      color: var(--sidebar-text);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-new-chat:hover { background: var(--sidebar-surface); border-color: var(--brand); }
+
+    .quick-list { display: flex; flex-direction: column; gap: 6px; }
+    .quick-btn {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--sidebar-border);
+      color: var(--sidebar-text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .quick-btn:hover { background: var(--sidebar-surface); border-color: var(--brand); }
+
+    .aside-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--sidebar-border);
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Main workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+    .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 12px 24px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
       background: var(--brand);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 15px;
+      flex-shrink: 0;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
+    .status-dot.busy { background: #f59e0b; }
+    .status-dot.err { background: #ef4444; }
+    .topbar-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .brand span {
+    .topbar-right {
       font-size: 12px;
       color: var(--muted);
+      white-space: nowrap;
     }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    select, input[type="text"], button {
-      font: inherit;
-      font-size: 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 7px 10px;
-      background: var(--surface);
-      color: var(--text);
-    }
-    input[type="text"] { width: 130px; }
-    button.primary {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.primary:hover:not(:disabled) { background: var(--brand-hover); }
-    button.secondary {
-      cursor: pointer;
-      font-weight: 500;
-    }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .session-bar {
-      background: var(--brand-soft);
-      border-bottom: 1px solid var(--border);
-      padding: 7px 20px;
-      font-size: 12.5px;
-      color: #114b39;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    main {
+
+    main#chatLog {
       flex: 1;
       overflow-y: auto;
-      padding: 20px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      max-width: 880px;
+      gap: 18px;
+    }
+    .chat-inner {
+      max-width: 860px;
       width: 100%;
       margin: 0 auto;
-    }
-    .empty-state {
-      margin: auto 0;
-      text-align: center;
-      color: var(--muted);
-    }
-    .empty-state h2 {
-      margin: 0 0 6px;
-      font-size: 18px;
-      color: var(--text);
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 14px;
-    }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-    .chip:hover { border-color: var(--brand); color: var(--brand); }
-    .msg {
       display: flex;
       flex-direction: column;
-      max-width: 82%;
+      gap: 18px;
+      flex: 1;
     }
-    .msg.user { align-self: flex-end; }
-    .msg.assistant { align-self: flex-start; }
+
+    .welcome {
+      margin: auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .welcome h2 { margin: 0 0 8px; font-size: 19px; }
+    .welcome p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      text-align: left;
+    }
+    .welcome-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .welcome-card:hover { border-color: var(--brand-dark); background: var(--brand-soft); }
+
+    .msg-row {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+    .msg-row.user { flex-direction: row-reverse; }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .msg-row.assistant .avatar { background: var(--brand-soft); color: var(--brand-ink); border: 1px solid #a7f3d0; }
+    .msg-row.user .avatar { background: #1e293b; color: #fff; }
+    .msg-col { display: flex; flex-direction: column; max-width: 78%; min-width: 0; }
+    .msg-row.user .msg-col { align-items: flex-end; }
+
     .bubble {
-      padding: 10px 14px;
-      border-radius: 12px;
-      line-height: 1.5;
+      padding: 12px 16px;
+      border-radius: 14px;
       font-size: 14px;
-      white-space: pre-wrap;
+      line-height: 1.55;
+      box-shadow: var(--shadow-sm);
       word-break: break-word;
     }
-    .msg.user .bubble {
-      background: var(--brand);
+    .msg-row.user .bubble {
+      background: #0f3d2e;
       color: #fff;
       border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
     }
-    .msg.assistant .bubble {
+    .msg-row.assistant .bubble {
       background: var(--surface);
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
     }
-    .msg.error .bubble {
+    .msg-row.error .bubble {
       background: var(--danger-bg);
-      color: var(--danger-text);
+      color: var(--danger-ink);
       border-color: #fecaca;
     }
-    .meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-      padding: 0 4px;
-    }
+
+    /* Formatted markdown inside assistant bubble */
+    .bubble p { margin: 0 0 8px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul, .bubble ol { margin: 6px 0 8px; padding-left: 20px; }
+    .bubble li { margin: 3px 0; }
+    .bubble h3, .bubble h4 { margin: 10px 0 6px; font-size: 14.5px; }
     .bubble code {
-      background: #eef2f0;
-      padding: 1px 4px;
-      border-radius: 4px;
+      background: #eef3f0;
+      color: #0f3d2e;
+      padding: 1px 5px;
+      border-radius: 5px;
       font-family: ui-monospace, Consolas, monospace;
       font-size: 12.5px;
     }
-    footer {
+    .bubble table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 12.5px;
+    }
+    .bubble th, .bubble td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .bubble th { background: #f4f7f5; font-weight: 600; }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 0 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .source-pill {
+      background: #e8efec;
+      color: #27473b;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .copy-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .copy-btn:hover { background: #e5ebe8; color: var(--text); }
+
+    /* Composer */
+    .composer-wrap {
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 14px 24px;
     }
     form.composer {
-      max-width: 880px;
+      max-width: 860px;
       margin: 0 auto;
       display: flex;
-      gap: 8px;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px 8px 14px;
     }
-    form.composer input {
+    form.composer:focus-within { border-color: var(--brand-dark); background: #fff; }
+    textarea#msgInput {
       flex: 1;
-      width: auto;
-      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      font: inherit;
       font-size: 14px;
+      resize: none;
+      max-height: 140px;
+      min-height: 24px;
+      line-height: 1.45;
+      outline: none;
+      padding: 3px 0;
+      color: var(--text);
+    }
+    button#sendBtn {
+      background: var(--brand-dark);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 16px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    button#sendBtn:hover:not(:disabled) { background: var(--brand); }
+    button#sendBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .composer-hint {
+      max-width: 860px;
+      margin: 6px auto 0;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 820px) {
+      body { flex-direction: column; overflow: auto; }
+      aside { width: 100%; height: auto; }
+      .aside-body { max-height: 240px; }
+      .workspace { height: auto; min-height: 70vh; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo">RW</div>
+  <aside>
+    <div class="aside-header">
+      <div class="brand-mark">RW</div>
       <div>
-        <h1>RideWise Assist</h1>
-        <span>Rentals, Policy &amp; Support Desk</span>
+        <div class="brand-title">RideWise Assist</div>
+        <div class="brand-sub">Production Support &amp; Policy AI</div>
       </div>
     </div>
-    <div class="controls">
-      <select id="roleSelect" aria-label="User role">
-        <option value="customer">Customer</option>
-        <option value="agent">Support Agent</option>
-      </select>
-      <input id="customerIdInput" type="text" value="CUST0001" placeholder="e.g. CUST0001" aria-label="Customer ID" />
-      <button id="newConvBtn" class="primary" type="button">New Conversation</button>
+
+    <div class="aside-body">
+      <div>
+        <div class="section-label">Session Role</div>
+        <div class="role-tabs">
+          <button id="tabCustomer" class="role-tab active" type="button">Customer</button>
+          <button id="tabAgent" class="role-tab" type="button">Support Agent</button>
+        </div>
+      </div>
+
+      <div id="customerControls" class="field-group">
+        <div class="section-label">Customer Identity</div>
+        <div class="input-row">
+          <input id="customerIdInput" class="aside-input" type="text" value="CUST0001" placeholder="e.g. CUST0001" />
+          <button id="applyCustBtn" class="btn-apply" type="button">Load</button>
+        </div>
+        <select id="presetSelect" class="aside-select" aria-label="Quick customer presets">
+          <option value="">Quick test accounts...</option>
+          <option value="CUST0001">CUST0001 · Aarav Sharma (GOLD · B-0001)</option>
+          <option value="CUST0007">CUST0007 · Mohammed Faizal (SILVER · B-0138)</option>
+          <option value="CUST0010">CUST0010 · V1 Cutoff Case (B-0005)</option>
+          <option value="CUST0009">CUST0009 · V2 + Deposit (B-0006)</option>
+          <option value="CUST0013">CUST0013 · Disputed Damage (B-0412)</option>
+          <option value="CUST0011">CUST0011 · Open Damage (B-1104)</option>
+          <option value="CUST0130">CUST0130 · Charged Damage (B-0029)</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="section-label">Active Session</div>
+        <div id="profileCard" class="profile-card">Loading session...</div>
+      </div>
+
+      <button id="newConvBtn" class="btn-new-chat" type="button">+ New Conversation</button>
+
+      <div>
+        <div class="section-label">Quick Prompts</div>
+        <div id="quickList" class="quick-list"></div>
+      </div>
     </div>
-  </header>
 
-  <div class="session-bar">
-    <span id="sessionBadge">Starting session...</span>
-    <span id="statusHint">Ready</span>
-  </div>
+    <div class="aside-footer">
+      <span>Bengaluru Hubs · IST / UTC</span>
+      <span id="sidLabel">No session</span>
+    </div>
+  </aside>
 
-  <main id="chatLog"></main>
+  <section class="workspace">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="topbarTitle" class="topbar-title">Initializing RideWise Assist...</span>
+      </div>
+      <div id="topbarRight" class="topbar-right">Ready</div>
+    </div>
 
-  <footer>
-    <form class="composer" id="chatForm">
-      <input id="msgInput" type="text" placeholder="Ask about bookings, refunds, late fees, EV charging, or policies..." autocomplete="off" />
-      <button id="sendBtn" class="primary" type="submit">Send</button>
-    </form>
-  </footer>
+    <main id="chatLog">
+      <div id="chatInner" class="chat-inner"></div>
+    </main>
+
+    <div class="composer-wrap">
+      <form class="composer" id="chatForm">
+        <textarea id="msgInput" rows="1" placeholder="Ask about bookings, refunds, late fees, EV charging, or policy rules..."></textarea>
+        <button id="sendBtn" type="submit">Send</button>
+      </form>
+      <div class="composer-hint">
+        <span>Enter to send · Shift+Enter for new line</span>
+        <span>All calculations &amp; DB lookups are deterministic</span>
+      </div>
+    </div>
+  </section>
 
   <script>
-    const roleSelect = document.getElementById("roleSelect");
+    const tabCustomer = document.getElementById("tabCustomer");
+    const tabAgent = document.getElementById("tabAgent");
+    const customerControls = document.getElementById("customerControls");
     const customerIdInput = document.getElementById("customerIdInput");
+    const applyCustBtn = document.getElementById("applyCustBtn");
+    const presetSelect = document.getElementById("presetSelect");
+    const profileCard = document.getElementById("profileCard");
     const newConvBtn = document.getElementById("newConvBtn");
-    const sessionBadge = document.getElementById("sessionBadge");
-    const statusHint = document.getElementById("statusHint");
+    const quickList = document.getElementById("quickList");
+    const sidLabel = document.getElementById("sidLabel");
+    const statusDot = document.getElementById("statusDot");
+    const topbarTitle = document.getElementById("topbarTitle");
+    const topbarRight = document.getElementById("topbarRight");
     const chatLog = document.getElementById("chatLog");
+    const chatInner = document.getElementById("chatInner");
     const chatForm = document.getElementById("chatForm");
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
 
+    let currentRole = "customer";
     let sessionId = null;
     let busy = false;
+    let userInitials = "CU";
 
     const PROMPTS = {
       customer: [
         "Show my recent bookings and their status",
-        "What is the late return grace period for my tier?",
-        "How do I charge an EV and what happens if battery is below 10%?",
+        "Was I charged a late fee on my latest booking?",
+        "How do I charge an EV and what happens below 10% battery?",
         "Why doesn't my security deposit refund show in payments?"
       ],
       agent: [
-        "Give me a fleet status summary by hub",
-        "Show open damage reports across RideWise",
-        "Check cancellation refund eligibility for booking B-0006",
-        "Which customers have PENDING KYC status?"
+        "Give me a fleet status summary across all hubs",
+        "How many OPEN and DISPUTED damage reports do we have?",
+        "List customers with PENDING KYC status",
+        "Check total rental and GST paid on booking B-0004"
       ]
     };
 
@@ -269,90 +587,269 @@
       }[ch]));
     }
 
-    function formatText(text) {
-      let html = escapeHtml(text);
-      html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-      return html;
+    function renderInline(line) {
+      let s = escapeHtml(line);
+      s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      return s;
     }
 
-    function renderEmptyState() {
-      const role = roleSelect.value;
-      const chips = PROMPTS[role].map(p => `<button class="chip" type="button">${escapeHtml(p)}</button>`).join("");
-      chatLog.innerHTML = `
-        <div class="empty-state">
-          <h2>Ask RideWise Assist</h2>
-          <div>Grounded answers from RideWise's operational database and policy pack.</div>
-          <div class="chips">${chips}</div>
-        </div>
-      `;
-      chatLog.querySelectorAll(".chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          msgInput.value = btn.textContent;
-          chatForm.requestSubmit();
-        });
+    function renderMarkdown(text) {
+      const lines = text.replace(/\r\n/g, "\n").split("\n");
+      let html = "";
+      let inUl = false;
+      let inOl = false;
+      let inTable = false;
+
+      const closeLists = () => {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (inOl) { html += "</ol>"; inOl = false; }
+      };
+      const closeTable = () => {
+        if (inTable) { html += "</tbody></table>"; inTable = false; }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
+
+        // Markdown table
+        if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+          closeLists();
+          const cells = trimmed.slice(1, -1).split("|").map(c => c.trim());
+          if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+          if (!inTable) {
+            html += "<table><thead><tr>" + cells.map(c => `<th>${renderInline(c)}</th>`).join("") + "</tr></thead><tbody>";
+            inTable = true;
+          } else {
+            html += "<tr>" + cells.map(c => `<td>${renderInline(c)}</td>`).join("") + "</tr>";
+          }
+          continue;
+        } else {
+          closeTable();
+        }
+
+        if (!trimmed) {
+          closeLists();
+          continue;
+        }
+
+        if (/^#{1,4}\s+/.test(trimmed)) {
+          closeLists();
+          const content = trimmed.replace(/^#{1,4}\s+/, "");
+          html += `<h4>${renderInline(content)}</h4>`;
+          continue;
+        }
+
+        if (/^[-*]\s+/.test(trimmed)) {
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (!inUl) { html += "<ul>"; inUl = true; }
+          html += `<li>${renderInline(trimmed.replace(/^[-*]\s+/, ""))}</li>`;
+          continue;
+        }
+
+        if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (!inOl) { html += "<ol>"; inOl = true; }
+          html += `<li>${renderInline(trimmed.replace(/^\d+\.\s+/, ""))}</li>`;
+          continue;
+        }
+
+        closeLists();
+        html += `<p>${renderInline(trimmed)}</p>`;
+      }
+      closeLists();
+      closeTable();
+      return html || `<p>${escapeHtml(text)}</p>`;
+    }
+
+    function renderQuickPrompts() {
+      const items = PROMPTS[currentRole];
+      quickList.innerHTML = items.map(p => `<button class="quick-btn" type="button">${escapeHtml(p)}</button>`).join("");
+      quickList.querySelectorAll(".quick-btn").forEach(btn => {
+        btn.addEventListener("click", () => sendPrompt(btn.textContent));
       });
     }
 
-    function appendMessage(role, text, metaText = "", isError = false) {
-      const empty = chatLog.querySelector(".empty-state");
-      if (empty) empty.remove();
+    function renderWelcome() {
+      const cards = PROMPTS[currentRole].map(p => `<div class="welcome-card">${escapeHtml(p)}</div>`).join("");
+      const desc = currentRole === "customer"
+        ? "You are signed in as a RideWise customer. Your questions about bookings, payments, refunds, and policies are automatically scoped to your account."
+        : "You are in Support Agent mode with cross-customer lookup, operational aggregates, and policy verification.";
+      chatInner.innerHTML = `
+        <div class="welcome">
+          <h2>How can RideWise Assist help?</h2>
+          <p>${desc}</p>
+          <div class="welcome-grid">${cards}</div>
+        </div>
+      `;
+      chatInner.querySelectorAll(".welcome-card").forEach(card => {
+        card.addEventListener("click", () => sendPrompt(card.textContent));
+      });
+    }
 
-      const wrap = document.createElement("div");
-      wrap.className = `msg ${role}${isError ? " error" : ""}`;
+    function sendPrompt(text) {
+      msgInput.value = text;
+      autoResize();
+      chatForm.requestSubmit();
+    }
+
+    function appendMessage(role, text, meta = {}, isError = false) {
+      const welcome = chatInner.querySelector(".welcome");
+      if (welcome) welcome.remove();
+
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}${isError ? " error" : ""}`;
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = role === "assistant" ? "RW" : userInitials;
+
+      const col = document.createElement("div");
+      col.className = "msg-col";
+
       const bubble = document.createElement("div");
       bubble.className = "bubble";
-      bubble.innerHTML = role === "assistant" && !isError ? formatText(text) : escapeHtml(text);
-      wrap.appendChild(bubble);
-
-      if (metaText) {
-        const meta = document.createElement("div");
-        meta.className = "meta";
-        meta.textContent = metaText;
-        wrap.appendChild(meta);
+      if (role === "assistant" && !isError) {
+        bubble.innerHTML = renderMarkdown(text);
+      } else {
+        bubble.textContent = text;
       }
-      chatLog.appendChild(wrap);
+      col.appendChild(bubble);
+
+      if (meta.time || (meta.sources && meta.sources.length) || (role === "assistant" && !isError && !meta.pending)) {
+        const bar = document.createElement("div");
+        bar.className = "meta-bar";
+        if (meta.time) {
+          const t = document.createElement("span");
+          t.textContent = meta.time;
+          bar.appendChild(t);
+        }
+        if (meta.sources && meta.sources.length) {
+          meta.sources.forEach(s => {
+            const pill = document.createElement("span");
+            pill.className = "source-pill";
+            pill.textContent = s;
+            bar.appendChild(pill);
+          });
+        }
+        if (role === "assistant" && !isError && !meta.pending) {
+          const copyBtn = document.createElement("button");
+          copyBtn.className = "copy-btn";
+          copyBtn.type = "button";
+          copyBtn.textContent = "Copy";
+          copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(text);
+            copyBtn.textContent = "Copied";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+          });
+          bar.appendChild(copyBtn);
+        }
+        col.appendChild(bar);
+      }
+
+      row.appendChild(avatar);
+      row.appendChild(col);
+      chatInner.appendChild(row);
       chatLog.scrollTop = chatLog.scrollHeight;
-      return wrap;
+      return row;
+    }
+
+    function setRoleUI(role) {
+      currentRole = role;
+      tabCustomer.classList.toggle("active", role === "customer");
+      tabAgent.classList.toggle("active", role === "agent");
+      customerControls.style.display = role === "customer" ? "flex" : "none";
+      renderQuickPrompts();
     }
 
     async function startNewSession() {
-      const role = roleSelect.value;
-      const customerId = customerIdInput.value.trim();
-      customerIdInput.style.display = role === "customer" ? "inline-block" : "none";
+      const cid = customerIdInput.value.trim().toUpperCase();
+      statusDot.className = "status-dot busy";
+      topbarRight.textContent = "Starting session...";
 
-      statusHint.textContent = "Starting session...";
       try {
         const res = await fetch("/api/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ role, customer_id: role === "customer" ? customerId : null })
+          body: JSON.stringify({ role: currentRole, customer_id: currentRole === "customer" ? cid : null })
         });
         const data = await res.json();
         if (!res.ok) {
           sessionId = null;
-          sessionBadge.textContent = "Session error: " + (data.detail || "Could not start session");
-          statusHint.textContent = "Check Customer ID";
-          chatLog.innerHTML = "";
-          appendMessage("assistant", data.detail || "Invalid session parameters.", "", true);
+          statusDot.className = "status-dot err";
+          topbarTitle.textContent = "Session Error";
+          topbarRight.textContent = "Check Customer ID";
+          sidLabel.textContent = "Invalid";
+          profileCard.innerHTML = `<div class="profile-name">Not Found</div><div class="profile-id">${escapeHtml(data.detail || "Invalid customer")}</div>`;
+          chatInner.innerHTML = "";
+          appendMessage("assistant", data.detail || "Could not start session.", {}, true);
           return;
         }
+
         sessionId = data.session_id;
+        sidLabel.textContent = `SID: ${sessionId.slice(0, 8)}`;
+        statusDot.className = "status-dot";
+        topbarRight.textContent = "Ready";
+
         if (data.role === "customer" && data.customer) {
-          sessionBadge.textContent = `Customer: ${data.customer.full_name} (${data.customer.customer_id}) · Tier: ${data.customer.tier} · KYC: ${data.customer.kyc_status}`;
+          const c = data.customer;
+          userInitials = c.full_name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+          const tierCls = c.tier === "GOLD" ? "amber" : (c.tier === "SILVER" ? "slate" : "green");
+          const kycCls = c.kyc_status === "VERIFIED" ? "green" : (c.kyc_status === "PENDING" ? "amber" : "red");
+          profileCard.innerHTML = `
+            <div class="profile-name">${escapeHtml(c.full_name)}</div>
+            <div class="profile-id">${escapeHtml(c.customer_id)} · ${escapeHtml(c.city || "Bengaluru")}</div>
+            <div class="badges">
+              <span class="badge ${tierCls}">${escapeHtml(c.tier)} TIER</span>
+              <span class="badge ${kycCls}">KYC: ${escapeHtml(c.kyc_status)}</span>
+            </div>
+          `;
+          topbarTitle.textContent = `Customer Portal · ${c.full_name} (${c.customer_id})`;
         } else {
-          sessionBadge.textContent = "Support Agent session (operational access)";
+          userInitials = "AG";
+          profileCard.innerHTML = `
+            <div class="profile-name">Support Agent Desk</div>
+            <div class="profile-id">Cross-customer &amp; fleet operational scope</div>
+            <div class="badges"><span class="badge green">AGENT ACCESS</span></div>
+          `;
+          topbarTitle.textContent = "Support Agent Desk · Operational Mode";
         }
-        statusHint.textContent = "Ready";
-        renderEmptyState();
+
+        renderWelcome();
         msgInput.focus();
       } catch (err) {
-        sessionBadge.textContent = "Connection error";
-        statusHint.textContent = "Offline";
+        statusDot.className = "status-dot err";
+        topbarTitle.textContent = "Server Offline";
+        topbarRight.textContent = "Connection error";
       }
     }
 
-    roleSelect.addEventListener("change", startNewSession);
+    function autoResize() {
+      msgInput.style.height = "auto";
+      msgInput.style.height = Math.min(msgInput.scrollHeight, 140) + "px";
+    }
+
+    msgInput.addEventListener("input", autoResize);
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    tabCustomer.addEventListener("click", () => { setRoleUI("customer"); startNewSession(); });
+    tabAgent.addEventListener("click", () => { setRoleUI("agent"); startNewSession(); });
+    applyCustBtn.addEventListener("click", startNewSession);
+    customerIdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); startNewSession(); }
+    });
+    presetSelect.addEventListener("change", () => {
+      if (presetSelect.value) {
+        customerIdInput.value = presetSelect.value;
+        startNewSession();
+      }
+    });
     newConvBtn.addEventListener("click", startNewSession);
 
     chatForm.addEventListener("submit", async (e) => {
@@ -366,16 +863,19 @@
       }
 
       msgInput.value = "";
+      autoResize();
       appendMessage("user", text);
 
       busy = true;
       sendBtn.disabled = true;
-      const tStart = performance.now();
-      const thinkingEl = appendMessage("assistant", "Thinking...", "0.0s");
+      statusDot.className = "status-dot busy";
+      const t0 = performance.now();
+      const thinking = appendMessage("assistant", "Checking database & policies...", { time: "0.0s", pending: true });
       const timer = setInterval(() => {
-        const sec = ((performance.now() - tStart) / 1000).toFixed(1);
-        thinkingEl.querySelector(".meta").textContent = `${sec}s`;
-        statusHint.textContent = `Waiting (${sec}s)...`;
+        const s = ((performance.now() - t0) / 1000).toFixed(1);
+        const metaSpan = thinking.querySelector(".meta-bar span");
+        if (metaSpan) metaSpan.textContent = `${s}s`;
+        topbarRight.textContent = `Working (${s}s)...`;
       }, 100);
 
       try {
@@ -386,22 +886,24 @@
         });
         const data = await res.json();
         clearInterval(timer);
-        thinkingEl.remove();
+        thinking.remove();
 
         if (!res.ok) {
-          appendMessage("assistant", data.detail || "Request failed.", "", true);
-          statusHint.textContent = "Error";
+          statusDot.className = "status-dot err";
+          topbarRight.textContent = "Error";
+          appendMessage("assistant", data.detail || "Request failed.", {}, true);
         } else {
           const secs = (data.latency_ms / 1000).toFixed(2);
-          const src = data.sources && data.sources.length ? ` · Sources: ${data.sources.join(", ")}` : "";
-          appendMessage("assistant", data.reply, `${secs}s${src}`);
-          statusHint.textContent = `Last reply: ${secs}s`;
+          statusDot.className = "status-dot";
+          topbarRight.textContent = `Last reply: ${secs}s`;
+          appendMessage("assistant", data.reply, { time: `${secs}s`, sources: data.sources || [] });
         }
       } catch (err) {
         clearInterval(timer);
-        thinkingEl.remove();
-        appendMessage("assistant", "Network error talking to backend.", "", true);
-        statusHint.textContent = "Error";
+        thinking.remove();
+        statusDot.className = "status-dot err";
+        topbarRight.textContent = "Network error";
+        appendMessage("assistant", "Network error talking to backend.", {}, true);
       } finally {
         busy = false;
         sendBtn.disabled = false;
@@ -409,6 +911,7 @@
       }
     });
 
+    setRoleUI("customer");
     startNewSession();
   </script>
 </body>
